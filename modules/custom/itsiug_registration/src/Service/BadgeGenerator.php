@@ -517,7 +517,7 @@ class BadgeGenerator {
     $grey = [78, 78, 78];
 
     if ($background_path && file_exists($background_path)) {
-      $pdf->SetAlpha(0.38);
+      $pdf->SetAlpha(0.30);
       $pdf->Image(
         $background_path,
         0,
