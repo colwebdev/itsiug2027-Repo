@@ -20,9 +20,9 @@ class BadgeGenerator {
   private const BADGE_BACKGROUND_FIELD = 'field_badge_background_image';
 
   /**
-   * Default background image for badges while testing.
+   * Default background image for badges.
    */
-  private const BADGE_BACKGROUND_URI = 'themes/contrib/mercury/components/hero-billboard/assets/luke-chesser-pJadQetzTkI-unsplash.jpg';
+  private const BADGE_BACKGROUND_URI = 'modules/custom/itsiug_registration/images/BackgroundBadge.png';
 
   /**
    * The file repository.
