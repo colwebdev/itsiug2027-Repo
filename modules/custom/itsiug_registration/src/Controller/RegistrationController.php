@@ -3171,6 +3171,10 @@ return $response;
           ] : $delegate_name,
           'email' => $delegate_email,
           'institution' => $institution_name,
+          'registration_status' => $this->getRegistrationFieldLabel(
+            $registration,
+            'field_registration_status'
+          ),
           'conference_status' => $this->getRegistrationFieldLabel(
             $registration,
             'field_delegate_financial_status'
@@ -3294,6 +3298,7 @@ return $response;
             $this->t('Delegate'),
             $this->t('Email'),
             $this->t('Institution'),
+            $this->t('Registration Status'),
             $this->t('Delegate Financial Status'),
             $this->t('Edit'),
           ],

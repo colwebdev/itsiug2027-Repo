@@ -288,7 +288,7 @@ $delegate->save();
   'field_certificate_status' => 'not_generated',
 
   'field_conference_status' => $conference_status,
-  'field_delegate_financial_status' => 'draft',
+  'field_delegate_financial_status' => 'waiting_list',
 
   'field_badge_status' => 'not_generated',
 ]);
