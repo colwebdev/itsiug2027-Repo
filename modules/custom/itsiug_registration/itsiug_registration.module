@@ -866,6 +866,27 @@ function itsiug_registration_node_presave(\Drupal\node\NodeInterface $node) {
     return;
   }
 
+  $original = $node->getOriginal();
+  if (
+    $original &&
+    $node->hasField('field_delegate_financial_status') &&
+    $node->hasField('field_registration_status')
+  ) {
+    $financial_status = (string) (
+      $node->get('field_delegate_financial_status')->value ?? ''
+    );
+    $original_financial_status = $original->hasField('field_delegate_financial_status')
+      ? (string) ($original->get('field_delegate_financial_status')->value ?? '')
+      : '';
+
+    if (
+      $financial_status === 'payment_confirmed' &&
+      $original_financial_status !== 'payment_confirmed'
+    ) {
+      $node->set('field_registration_status', 'confirmed');
+    }
+  }
+
   // A certificate requires attendance on all three conference days.
   $monday = $node->get('field_monday_attendance')->value;
   $tuesday = $node->get('field_tuesday_attendance')->value;
