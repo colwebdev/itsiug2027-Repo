@@ -7,10 +7,10 @@ itsiug_registration.access:
     _access: 'TRUE'
 
 itsiug_registration.info:
-  path: '/registerinfo'
+  path: '/waitinginfo'
   defaults:
-    _controller: '\Drupal\itsiug_registration\Controller\RegistrationController::registerInfo'
-    _title: 'Registration Information'
+    _controller: '\Drupal\itsiug_registration\Controller\RegistrationController::waitingInfo'
+    _title: 'Waiting List Information'
   requirements:
     _access: 'TRUE'
 

@@ -271,7 +271,7 @@ $delegate->save();
 
   'field_qr_code' => $delegate_reference,
 
-  'field_registration_status' => 'pending',
+  'field_registration_status' => 'waitlisted',
 
   'field_checkin_status' => 'not_checked_in',
 
@@ -325,6 +325,7 @@ $delegate->save();
       [
         'first_name' => trim((string) ($data['first_name'] ?? '')),
         'captured_details' => $captured_details,
+        'registration_status' => 'waitlisted',
       ]
     );
 
@@ -1094,29 +1095,53 @@ function itsiug_registration_mail(
 
   if ($key === 'registration_confirmation') {
     $registration_type = $params['registration_type'] ?? 'delegate';
+    $registration_status = $params['registration_status'] ?? '';
     $first_name = $params['first_name'] ?? '';
     $captured_details = $params['captured_details'] ?? [];
     $details_rows = '';
 
-    foreach ($captured_details as $detail) {
-      $details_rows .= '
-        <tr>
-          <th style="padding:6px 12px 6px 0; text-align:left; vertical-align:top;">
-            ' . htmlspecialchars($detail['label'], ENT_QUOTES, 'UTF-8') . '
-          </th>
-          <td style="padding:6px 0; vertical-align:top;">
-            ' . htmlspecialchars($detail['value'], ENT_QUOTES, 'UTF-8') . '
-          </td>
-        </tr>
-      ';
+    if ($registration_type === 'exhibitor' || $registration_status !== 'waitlisted') {
+      foreach ($captured_details as $detail) {
+        $details_rows .= '
+          <tr>
+            <th style="padding:6px 12px 6px 0; text-align:left; vertical-align:top;">
+              ' . htmlspecialchars($detail['label'], ENT_QUOTES, 'UTF-8') . '
+            </th>
+            <td style="padding:6px 0; vertical-align:top;">
+              ' . htmlspecialchars($detail['value'], ENT_QUOTES, 'UTF-8') . '
+            </td>
+          </tr>
+        ';
+      }
     }
 
     $message['subject'] = $registration_type === 'exhibitor'
       ? 'ITSIUG 2027 Exhibitor Registration Received'
-      : 'ITSIUG 2027 Conference Registration Received';
+      : ($registration_status === 'waitlisted'
+        ? 'ITSIUG 2027 Waiting List Registration Received'
+        : 'ITSIUG 2027 Conference Registration Received');
 
     $message['headers']['Content-Type'] =
       'text/html; charset=UTF-8';
+
+    if ($registration_status === 'waitlisted') {
+      $message['body'][] = '
+        <p>Dear ' . htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8') . ',</p>
+
+        <p>Thank you for submitting your registration for the 2027 ITSIUG Conference.</p>
+
+        <p><strong>Registration Status: Waiting List</strong></p>
+
+        <p>Registrations have closed because our target number has been reached. Your registration has been placed on our no-obligation waiting list. We will contact you if a place becomes available.</p>
+
+        <p>
+          Best regards,<br>
+          ITSIUG Executive Committee
+        </p>
+      ';
+
+      return;
+    }
 
     $message['body'][] = '
       <p>Dear ' . htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8') . ',</p>
@@ -1540,7 +1565,7 @@ function itsiug_registration_preprocess_page(array &$variables) {
 
   $route_name = \Drupal::routeMatch()->getRouteName();
 
-  // Hide footer on /registerinfo.
+  // Hide footer on the waiting list information page.
   if ($route_name !== 'itsiug_registration.info') {
     return;
   }

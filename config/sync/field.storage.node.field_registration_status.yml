@@ -22,7 +22,7 @@ settings:
       label: Cancelled
     -
       value: waitlisted
-      label: Waitlisted
+      label: 'Waiting List'
   allowed_values_function: ''
 module: options
 locked: false

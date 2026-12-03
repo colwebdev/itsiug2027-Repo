@@ -198,9 +198,9 @@ return [
   }
 
 /**
- * Display the registration information modal page.
+ * Display the waiting list information modal page.
  */
-public function registerInfo() {
+public function waitingInfo() {
 
   return [
     '#type' => 'container',
@@ -229,8 +229,8 @@ public function registerInfo() {
         'message' => [
           '#markup' =>
             '<p><strong>Welcome to the Registration Pages.</strong></p>' .
-            '<p>Your registration will remain PENDING until the Good Standing of the Institutional Membership is confirmed.</p>' .
-            '<p class="itsiug-registerinfo-warning"><strong>Only proceed with this registration if you have prior APPROVAL and with the knowledge of the UG Representative at your Institution to do so</strong></p>',
+            '<p>Registrations have CLOSED as our target number has been reached.</p>' .
+            '<p class="itsiug-registerinfo-warning"><strong>Only proceed with this registration if you have prior APPROVAL and want to be placed on our "No Obligation Waiting List."</strong></p>',
         ],
 
         'actions' => [
@@ -277,6 +277,13 @@ public function registerInfo() {
       ],
     ],
   ];
+}
+
+/**
+ * Keep the previous registration information route callable during cache refresh.
+ */
+public function registerInfo() {
+  return $this->waitingInfo();
 }
 
 /**
