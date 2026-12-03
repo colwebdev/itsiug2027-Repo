@@ -30,6 +30,9 @@ class BadgeManagementForm extends FormBase {
     $search = trim((string) $request->query->get('search', ''));
     $institution_filter = trim((string) $request->query->get('institution', ''));
     $conference_status_filter = trim((string) $request->query->get('conference_status', ''));
+    $registration_status_filter = trim(
+      (string) $request->query->get('registration_status', '')
+    );
 
     if ($search === '') {
       $search = $this->findSearchValueRecursive((array) $request->request->all());
@@ -42,9 +45,15 @@ class BadgeManagementForm extends FormBase {
       ->execute();
 
     $options = itsiug_conference_status_options();
+    $registration_status_options = \Drupal::service('entity_field.manager')
+      ->getFieldDefinitions('node', 'conference_registration')['field_registration_status']
+      ->getSetting('allowed_values');
     $institution_options = $this->getInstitutionOptions();
     $institution_filter = isset($institution_options[$institution_filter]) ? $institution_filter : '';
     $conference_status_filter = isset($options[$conference_status_filter]) ? $conference_status_filter : '';
+    $registration_status_filter = isset($registration_status_options[$registration_status_filter])
+      ? $registration_status_filter
+      : '';
     $form['badge_management'] = [
       '#type' => 'container',
 
@@ -131,6 +140,21 @@ class BadgeManagementForm extends FormBase {
           ],
         ],
 
+        'registration_status' => [
+          '#type' => 'select',
+          '#title' => $this->t('Registration Status'),
+          '#options' => $registration_status_options,
+          '#empty_option' => $this->t('All registration statuses'),
+          '#empty_value' => '',
+          '#default_value' => $registration_status_filter,
+          '#parents' => ['badge_registration_status'],
+          '#attributes' => [
+            'class' => [
+              'itsiug-badge-filter-input',
+            ],
+          ],
+        ],
+
         'filter_actions' => [
           '#type' => 'actions',
 
@@ -173,6 +197,7 @@ class BadgeManagementForm extends FormBase {
       ],
       '#header' => [
         $this->t('Delegate'),
+        $this->t('Registration Status'),
         $this->t('Institution'),
         $this->t('QR Code'),
         $this->t('Conference Status'),
@@ -189,6 +214,24 @@ class BadgeManagementForm extends FormBase {
 
       if (!$registration) {
         continue;
+      }
+
+      $registration_status = '';
+      $registration_status_label = $this->t('Unknown');
+
+      if ($registration->hasField('field_registration_status')) {
+        $registration_status = (string) (
+          $registration->get('field_registration_status')->value ?? ''
+        );
+        $allowed_registration_statuses = $registration
+          ->getFieldDefinition('field_registration_status')
+          ->getSetting('allowed_values');
+        $registration_status_label = $allowed_registration_statuses[$registration_status]
+          ?? (
+            $registration_status !== ''
+              ? $registration_status
+              : $this->t('Unknown')
+          );
       }
 
       $delegate = $registration->get('field_delegate')->entity ?? NULL;
@@ -238,9 +281,18 @@ class BadgeManagementForm extends FormBase {
         continue;
       }
 
+      if (
+        $registration_status_filter !== '' &&
+        $registration_status !== $registration_status_filter
+      ) {
+        continue;
+      }
+
       $rows[] = [
         'registration' => $registration,
         'delegate' => $delegate,
+        'registration_status' => $registration_status,
+        'registration_status_label' => $registration_status_label,
         'institution_label' => $institution_label,
         'qr_code' => $qr_code,
         'current_status' => $current_status,
@@ -270,8 +322,18 @@ class BadgeManagementForm extends FormBase {
       $registration = $row['registration'];
       $delegate = $row['delegate'];
 
+      if ($row['registration_status'] === 'cancelled') {
+        $form['badge_management']['delegates'][$registration->id()]['#attributes'] = [
+          'class' => ['itsiug-registration-cancelled'],
+        ];
+      }
+
       $form['badge_management']['delegates'][$registration->id()]['delegate'] = [
         '#markup' => $delegate->toLink()->toString(),
+      ];
+
+      $form['badge_management']['delegates'][$registration->id()]['registration_status'] = [
+        '#plain_text' => $row['registration_status_label'],
       ];
 
       $form['badge_management']['delegates'][$registration->id()]['institution'] = [
@@ -414,10 +476,17 @@ class BadgeManagementForm extends FormBase {
 
     $institution = trim((string) ($user_input['badge_institution'] ?? $form_state->getValue('badge_institution', '')));
     $conference_status = trim((string) ($user_input['badge_conference_status'] ?? $form_state->getValue('badge_conference_status', '')));
+    $registration_status = trim(
+      (string) (
+        $user_input['badge_registration_status'] ??
+        $form_state->getValue('badge_registration_status', '')
+      )
+    );
     $query = array_filter([
       'search' => $search,
       'institution' => $institution,
       'conference_status' => $conference_status,
+      'registration_status' => $registration_status,
     ], static fn (string $value): bool => $value !== '');
 
     if ($query === []) {
@@ -554,6 +623,17 @@ class BadgeManagementForm extends FormBase {
    * Build the badge action cell.
    */
   private function buildBadgeCell(Node $registration): array {
+
+    if (
+      $registration->hasField('field_registration_status') &&
+      $registration->get('field_registration_status')->value === 'cancelled'
+    ) {
+      return [
+        'data' => [
+          '#plain_text' => $this->t('Not applicable'),
+        ],
+      ];
+    }
 
     $badge = NULL;
 

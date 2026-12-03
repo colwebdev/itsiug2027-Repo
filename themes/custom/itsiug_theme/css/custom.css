@@ -648,6 +648,22 @@ body:not(.canvas-page) .testimonial-module.testimonial-module--admin-theme,
   padding: 16px 22px;
 }
 
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-cancelled {
+  background: #fef2f2;
+}
+
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-cancelled:hover {
+  background: #fee2e2;
+}
+
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-cancelled > td {
+  color: #b42318;
+}
+
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-cancelled > td a {
+  color: #b42318;
+}
+
 @media (max-width: 900px) {
   .itsiug-admin-page {
     max-width: calc(100% - 30px);
