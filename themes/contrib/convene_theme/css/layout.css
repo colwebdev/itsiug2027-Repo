@@ -1,1 +1,88 @@
 @import"https://fonts.googleapis.com/css?family=Montserrat:400,600,600i,900,900i";body{margin:0;padding:0;box-sizing:border-box;font-family:"Montserrat",sans-serif}
+
+body.canvas-page:has(.card-grid-section__cards__vertical > .card-vertical:nth-child(3):last-child) .card-grid-section__cards__vertical {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 992px) {
+  body.canvas-page:has(.card-grid-section__cards__vertical > .card-vertical:nth-child(3):last-child) .card-grid-section__cards__vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis {
+  display: grid;
+  gap: 18px;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__title {
+  margin: 0;
+  color: #030804;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__focus {
+  padding: 14px 16px;
+  border-left: 4px solid #176b58;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__label {
+  display: block;
+  margin-bottom: 6px;
+  color: #176b58;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__focus p,
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__description,
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__deliverable p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__discussion .day-synopsis__label {
+  margin-bottom: 10px;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__discussion ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__discussion li {
+  position: relative;
+  padding-left: 16px;
+  line-height: 1.4;
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__discussion li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #176b58;
+  content: "";
+}
+
+.card-grid-section--themed .card-vertical .card-vertical__content .typography__description .day-synopsis__deliverable {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #e8f1ed;
+}
