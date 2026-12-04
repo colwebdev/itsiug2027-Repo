@@ -37,7 +37,7 @@ function itsiug_site_preprocess_page(array &$variables): void {
  */
 function itsiug_site_announcement_ticker_markup(): string {
   $messages = [
-    'Registrations CLOSE on 31 January 2027',
+    'Registrations have CLOSED',
     'Research & Innovation',
     'Ideas in action',
     'Connect, Collaborate, Inspire',
