@@ -327,6 +327,11 @@ class BadgeManagementForm extends FormBase {
           'class' => ['itsiug-registration-cancelled'],
         ];
       }
+      elseif ($row['registration_status'] === 'waitlisted') {
+        $form['badge_management']['delegates'][$registration->id()]['#attributes'] = [
+          'class' => ['itsiug-registration-waitlisted'],
+        ];
+      }
 
       $form['badge_management']['delegates'][$registration->id()]['delegate'] = [
         '#markup' => $delegate->toLink()->toString(),

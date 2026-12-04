@@ -664,6 +664,37 @@ body:not(.canvas-page) .testimonial-module.testimonial-module--admin-theme,
   color: #b42318;
 }
 
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted {
+  background: #fef2f2;
+}
+
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted:hover {
+  background: #fee2e2;
+}
+
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted > td,
+.itsiug-badge-management .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted > td a {
+  color: #b42318;
+}
+
+.itsiug-institution-dashboard .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted > td,
+.itsiug-institution-dashboard .itsiug-delegate-management-table tbody tr.itsiug-registration-waitlisted > td a {
+  color: #b42318;
+}
+
+.itsiug-finance-status-dashboard .itsiug-finance-delegate-table tbody tr.itsiug-registration-waitlisted {
+  background: #fef2f2;
+}
+
+.itsiug-finance-status-dashboard .itsiug-finance-delegate-table tbody tr.itsiug-registration-waitlisted:hover {
+  background: #fee2e2;
+}
+
+.itsiug-finance-status-dashboard .itsiug-finance-delegate-table tbody tr.itsiug-registration-waitlisted > td,
+.itsiug-finance-status-dashboard .itsiug-finance-delegate-table tbody tr.itsiug-registration-waitlisted > td a {
+  color: #b42318;
+}
+
 @media (max-width: 900px) {
   .itsiug-admin-page {
     max-width: calc(100% - 30px);

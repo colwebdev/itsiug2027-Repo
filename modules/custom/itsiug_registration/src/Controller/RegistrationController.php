@@ -1318,6 +1318,10 @@ public function cancelDelegate($delegate) {
         $registration->hasField('field_checkin_status') &&
         $registration->get('field_checkin_status')->value === 'checked_in';
 
+      $registration_status = $registration
+        ->get('field_registration_status')
+        ->value;
+
       $name_data = $this->getDelegateSortData($delegate);
 
       $certificate_action = $this->buildCertificateLink($registration);
@@ -1335,6 +1339,9 @@ public function cancelDelegate($delegate) {
         'sort_first_name' => $name_data['first_name'],
         'registration_id' => (int) $registration->id(),
         'row' => [
+          'class' => $registration_status === 'waitlisted'
+            ? ['itsiug-registration-waitlisted']
+            : [],
           'delegate' => [
             'data' => [
               '#type' => 'link',
@@ -1350,8 +1357,8 @@ public function cancelDelegate($delegate) {
             ->first()
             ->getFieldDefinition()
             ->getSetting('allowed_values')[
-              $registration->get('field_registration_status')->value
-            ] ?? $registration->get('field_registration_status')->value,
+              $registration_status
+            ] ?? $registration_status,
           'checkin' => $registration
             ->get('field_checkin_status')
             ->first()
@@ -1451,7 +1458,16 @@ public function cancelDelegate($delegate) {
     });
 
     $rows = array_map(
-      static fn (array $sortable_row): array => $sortable_row['row'],
+      static function (array $sortable_row): array {
+        $row = $sortable_row['row'];
+        $row_class = $row['class'];
+        unset($row['class']);
+
+        return [
+          'data' => $row,
+          'class' => $row_class,
+        ];
+      },
       $sortable_rows
     );
 
@@ -1591,7 +1607,7 @@ public function cancelDelegate($delegate) {
       ->condition('field_conference', 2)
       ->execute();
 
-    $total = count($registration_nids);
+    $total = 0;
 
     $checked_in = 0;
     $monday = 0;
@@ -1600,8 +1616,9 @@ public function cancelDelegate($delegate) {
     $fully_attended = 0;
     $certificates_generated = 0;
 
-    // Institution summary.
+    // Institution registration counts.
     $institutions = [];
+    $institution_waitlist_counts = [];
 
     // Delegate preference summaries.
     $track_choices = [];
@@ -1623,9 +1640,10 @@ public function cancelDelegate($delegate) {
         continue;
       }
 
-      /*
-       * Institution.
-       */
+      $registration_status_value = (string) (
+        $registration->get('field_registration_status')->value ?? ''
+      );
+
       $institution_nid = $registration
         ->get('field_institution1')
         ->target_id;
@@ -1637,6 +1655,19 @@ public function cancelDelegate($delegate) {
       $institution_name = $institution
         ? $institution->label()
         : $this->t('Unknown institution');
+
+      if ($registration_status_value === 'waitlisted') {
+        $institution_key = $institution_nid ?: 'unknown';
+        if (!isset($institution_waitlist_counts[$institution_key])) {
+          $institution_waitlist_counts[$institution_key] = [
+            'name' => $institution_name,
+            'waitlisted' => 0,
+          ];
+        }
+        $institution_waitlist_counts[$institution_key]['waitlisted']++;
+        continue;
+      }
+      $total++;
 
       /*
        * Delegate.
@@ -1693,9 +1724,7 @@ public function cancelDelegate($delegate) {
       if (
         !$registration->get('field_registration_status')->isEmpty()
       ) {
-        $status_value = $registration
-          ->get('field_registration_status')
-          ->value;
+        $status_value = $registration_status_value;
 
         $allowed_values = $registration
           ->get('field_registration_status')
@@ -1983,6 +2012,21 @@ if (strtolower(trim($checkin_status)) === 'checked in') {
       ];
     }
 
+    uasort($institution_waitlist_counts, static function (array $left, array $right): int {
+      return strnatcasecmp(
+        (string) $left['name'],
+        (string) $right['name']
+      );
+    });
+
+    $institution_waitlist_rows = [];
+    foreach ($institution_waitlist_counts as $institution) {
+      $institution_waitlist_rows[] = [
+        $institution['name'],
+        $institution['waitlisted'],
+      ];
+    }
+
     ksort($track_choices, SORT_NATURAL | SORT_FLAG_CASE);
     ksort($dietary_requirements, SORT_NATURAL | SORT_FLAG_CASE);
     uasort($exhibitors, static function (array $left, array $right): int {
@@ -2040,7 +2084,7 @@ if (strtolower(trim($checkin_status)) === 'checked in') {
       'header' => [
         '#markup' =>
           '<h2>' .
-          $this->t('ITSIUG 2027 Reports') .
+          $this->t('ITSIUG 2027 Reports (Excl. Waitlisted)') .
           '</h2>',
       ],
 
@@ -2252,7 +2296,7 @@ if (strtolower(trim($checkin_status)) === 'checked in') {
       'institution_title' => [
         '#markup' =>
           '<h3>' .
-          $this->t('Institution Summary') .
+          $this->t('Institution Registrations') .
           '</h3>',
       ],
 
@@ -2280,6 +2324,28 @@ if (strtolower(trim($checkin_status)) === 'checked in') {
         '#empty' => $this->t(
           'No institution data is available.'
         ),
+      ],
+
+      'institution_waitlist_title' => [
+        '#markup' =>
+          '<h3>' .
+          $this->t('Institution Waiting List Counts') .
+          '</h3>',
+      ],
+
+      'institution_waitlist' => [
+        '#type' => 'table',
+        '#attributes' => [
+          'class' => [
+            'itsiug-report-summary-table',
+          ],
+        ],
+        '#header' => [
+          $this->t('Institution'),
+          $this->t('Waitlisted'),
+        ],
+        '#rows' => $institution_waitlist_rows,
+        '#empty' => $this->t('No waitlisted registrations are available.'),
       ],
 
       'back' => [
@@ -2333,6 +2399,12 @@ if (strtolower(trim($checkin_status)) === 'checked in') {
       );
 
       if (!$registration) {
+        continue;
+      }
+
+      if (
+        $registration->get('field_registration_status')->value === 'waitlisted'
+      ) {
         continue;
       }
 
@@ -2551,6 +2623,21 @@ return $response;
    */
   public function reportsRegistrationDetail() {
 
+    $waitlisted_registration_nids = \Drupal::entityQuery('node')
+      ->accessCheck(FALSE)
+      ->condition('type', 'conference_registration')
+      ->condition('field_conference', 2)
+      ->condition('field_registration_status', 'waitlisted')
+      ->execute();
+
+    $waitlisted_delegate_nids = [];
+    foreach (Node::loadMultiple($waitlisted_registration_nids) as $registration) {
+      $delegate_nid = $registration->get('field_delegate')->target_id;
+      if ($delegate_nid) {
+        $waitlisted_delegate_nids[(int) $delegate_nid] = TRUE;
+      }
+    }
+
     $delegate_nids = \Drupal::entityQuery('node')
       ->accessCheck(FALSE)
       ->condition('type', 'delegate')
@@ -2563,6 +2650,10 @@ return $response;
       $delegate = Node::load($delegate_nid);
 
       if (!$delegate) {
+        continue;
+      }
+
+      if (isset($waitlisted_delegate_nids[(int) $delegate_nid])) {
         continue;
       }
 
@@ -3156,6 +3247,9 @@ return $response;
         'registration_id' => (int) $registration->id(),
         'sort_first_name' => $name_data['first_name'],
         'sort_last_name' => $name_data['last_name'],
+        'row_class' => $registration->get('field_registration_status')->value === 'waitlisted'
+          ? ['itsiug-registration-waitlisted']
+          : [],
         'row' => [
           'delegate' => $delegate ? [
             'data' => [
@@ -3208,7 +3302,10 @@ return $response;
 
     $this->sortDelegateRows($delegate_rows);
     $delegate_rows = array_map(
-      static fn (array $row): array => $row['row'],
+      static fn (array $row): array => [
+        'data' => $row['row'],
+        'class' => $row['row_class'],
+      ],
       $delegate_rows
     );
 
@@ -3292,6 +3389,7 @@ return $response;
           '#attributes' => [
             'class' => [
               'itsiug-delegate-management-table',
+              'itsiug-finance-delegate-table',
             ],
           ],
           '#header' => [

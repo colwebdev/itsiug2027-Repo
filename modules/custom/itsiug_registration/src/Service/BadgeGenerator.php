@@ -188,11 +188,15 @@ class BadgeGenerator {
         continue;
       }
 
-      // Skip cancelled registrations in final print pack.
+      // Skip cancelled and waitlisted registrations in the final print pack.
       if (
         $registration->hasField('field_registration_status') &&
         !$registration->get('field_registration_status')->isEmpty() &&
-        $registration->get('field_registration_status')->value === 'cancelled'
+        in_array(
+          $registration->get('field_registration_status')->value,
+          ['cancelled', 'waitlisted'],
+          TRUE
+        )
       ) {
         continue;
       }

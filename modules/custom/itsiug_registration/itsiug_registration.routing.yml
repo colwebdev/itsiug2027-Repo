@@ -135,7 +135,7 @@ itsiug_registration.reports:
   path: '/register/reports'
   defaults:
     _controller: '\Drupal\itsiug_registration\Controller\RegistrationController::reports'
-    _title: 'ITSIUG 2027 Reports'
+    _title: 'ITSIUG 2027 Reports (Excl. Waitlisted)'
   requirements:
     _custom_access: '\Drupal\itsiug_registration\Access\AdminAccessCheck::reports'
 
