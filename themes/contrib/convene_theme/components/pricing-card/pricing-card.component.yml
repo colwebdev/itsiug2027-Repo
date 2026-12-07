@@ -20,6 +20,11 @@ props:
     price:
       title: Price (e.g., '$99')
       type: string
+    highlighted:
+      title: Highlight Card
+      description: Adds a prominent border and shadow to emphasize this pass.
+      type: boolean
+      default: false
 slots:
   action:
     title: Action Slot

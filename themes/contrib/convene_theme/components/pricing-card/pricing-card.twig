@@ -1,6 +1,7 @@
 {% set classes = [
   'pricing-card',
   admin_theme ? 'pricing-card--admin-theme' : 'pricing-card--themed',
+  highlighted or (title and 'Late Registration' in title) ? 'pricing-card--highlighted' : '',
 ] %}
 
 <div{{attributes.addClass(classes)}}>

@@ -8,6 +8,12 @@
   flex-direction: column;
 }
 
+.pricing-card.pricing-card--highlighted {
+  border: 3px solid #93C5FD;
+  box-shadow: 0 12px 32px rgba(147, 197, 253, 0.35);
+  transform: translateY(-4px);
+}
+
 .pricing-card__inner {
   padding: 32px 32px 48px;
   display: flex;
