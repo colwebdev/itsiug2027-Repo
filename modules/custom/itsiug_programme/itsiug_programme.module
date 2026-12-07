@@ -38,19 +38,23 @@ function itsiug_programme_preprocess_views_view_table(array &$variables): void {
   }
   $variables['header'] = [];
 
-  $time_slots = [];
   $slot_rooms = [];
   foreach ($variables['rows'] as $row_index => $row) {
     $time = itsiug_programme_render_view_field($variables['view'], $row_index, 'field_session_times', $renderer);
     $room = itsiug_programme_render_view_field($variables['view'], $row_index, 'field_room', $renderer);
     $room_key = trim(strip_tags($room));
     $time_key = trim(strip_tags($time));
-    if ($time_key !== '' && !isset($time_slots[$time_key])) {
-      $time_slots[$time_key] = count($time_slots) + 1;
-    }
     if ($time_key !== '' && $room_key !== '' && !isset($slot_rooms[$time_key][$room_key])) {
       $slot_rooms[$time_key][$room_key] = count($slot_rooms[$time_key] ?? []) + 1;
     }
+  }
+
+  $columns_per_row = 4;
+  $time_slot_rows = [];
+  $next_grid_row = 1;
+  foreach ($slot_rooms as $time_key => $rooms) {
+    $time_slot_rows[$time_key] = $next_grid_row;
+    $next_grid_row += (int) ceil(count($rooms) / $columns_per_row);
   }
 
   foreach ($variables['rows'] as $row_index => $row) {
@@ -59,9 +63,12 @@ function itsiug_programme_preprocess_views_view_table(array &$variables): void {
     $time_key = trim(strip_tags($time));
     $room_key = trim(strip_tags($room));
     $row_attributes = $variables['rows'][$row_index]['attributes'] ?? NULL;
-    if ($row_attributes && isset($time_slots[$time_key], $slot_rooms[$time_key][$room_key])) {
+    if ($row_attributes && isset($time_slot_rows[$time_key], $slot_rooms[$time_key][$room_key])) {
+      $position = $slot_rooms[$time_key][$room_key] - 1;
+      $grid_row = $time_slot_rows[$time_key] + intdiv($position, $columns_per_row);
+      $grid_column = ($position % $columns_per_row) + 1;
       $variables['rows'][$row_index]['attributes']['class'][] = 'itsiug-programme-card-row';
-      $variables['rows'][$row_index]['attributes']['style'] = sprintf('--programme-row: %d; --programme-column: %d;', $time_slots[$time_key], $slot_rooms[$time_key][$room_key]);
+      $variables['rows'][$row_index]['attributes']['style'] = sprintf('--programme-row: %d; --programme-column: %d;', $grid_row, $grid_column);
     }
 
     $card = '<div class="programme-card__time">' . $time . '</div>';
@@ -97,7 +104,7 @@ function itsiug_programme_preprocess_views_view_table(array &$variables): void {
 
   $variables['attributes']['class'][] = 'programme-card-grid';
   $slot_counts = array_values(array_map('count', $slot_rooms));
-  $variables['attributes']['style'] = '--programme-columns: ' . max(1, ...$slot_counts) . ';';
+  $variables['attributes']['style'] = '--programme-columns: ' . min($columns_per_row, max(1, ...$slot_counts)) . ';';
 }
 
 /**
