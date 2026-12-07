@@ -325,13 +325,6 @@ display:
           relationship: none
           plugin_id: standard
           order: ASC
-        field_track_target_id:
-          id: field_track_target_id
-          table: node__field_track
-          field: field_track_target_id
-          relationship: none
-          plugin_id: standard
-          order: ASC
         field_session_times_value:
           id: field_session_times_value
           table: node__field_session_times
@@ -342,6 +335,22 @@ display:
           plugin_id: datetime
           order: ASC
           granularity: second
+        field_session_number_value:
+          id: field_session_number_value
+          table: node__field_session_number
+          field: field_session_number_value
+          relationship: none
+          entity_type: node
+          entity_field: field_session_number
+          plugin_id: standard
+          order: ASC
+        field_room_target_id:
+          id: field_room_target_id
+          table: node__field_room
+          field: field_room_target_id
+          relationship: none
+          plugin_id: standard
+          order: ASC
       arguments: {  }
       filters:
         status:
