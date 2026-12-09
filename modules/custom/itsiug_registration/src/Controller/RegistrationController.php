@@ -3334,6 +3334,10 @@ return $response;
         $this->t('Waiting List'),
         $counts['waiting_list'],
       ],
+      [
+        $this->t('ITSIUG Guest/NO Gift'),
+        $counts['itsiug_guest_no_fee_gift'],
+      ],
     ];
 
     return [
@@ -4526,6 +4530,7 @@ return [
       'payment_pending' => $this->t('Invoice Payment Pending'),
       'payment_confirmed' => $this->t('Confirmed Paid'),
       'waiting_list' => $this->t('Waiting List'),
+      'itsiug_guest_no_fee_gift' => $this->t('ITSIUG Guest/NO Gift'),
     ];
   }
 
