@@ -3181,6 +3181,7 @@ return $response;
       'payment_pending' => 0,
       'payment_confirmed' => 0,
       'waiting_list' => 0,
+      'itsiug_guest_no_fee_gift' => 0,
     ];
 
     $delegate_rows = [];
