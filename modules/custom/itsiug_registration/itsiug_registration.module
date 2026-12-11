@@ -3,9 +3,59 @@
 use Drupal\node\Entity\Node;
 use Drupal\webform\WebformSubmissionInterface;
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\node\NodeInterface;
 use Drupal\Component\Utility\Html;
+
+/**
+ * Implements hook_entity_presave().
+ */
+function itsiug_registration_entity_presave(EntityInterface $entity) {
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== 'delegate') {
+    return;
+  }
+
+  $name_fields = [
+    'field_first_name',
+    'field_last_name',
+    'field_job_title',
+  ];
+  $normalized_names = [];
+
+  foreach ($name_fields as $field_name) {
+    if (!$entity->hasField($field_name) || $entity->get($field_name)->isEmpty()) {
+      continue;
+    }
+
+    $value = trim((string) $entity->get($field_name)->value);
+    $normalized = itsiug_registration_normalize_all_caps($value);
+    $entity->set($field_name, $normalized);
+
+    if ($field_name !== 'field_job_title') {
+      $normalized_names[] = $normalized;
+    }
+  }
+
+  if (!empty($normalized_names)) {
+    $entity->setTitle(trim(implode(' ', $normalized_names)));
+  }
+}
+
+/**
+ * Convert an all-caps value to title case without changing mixed-case input.
+ */
+function itsiug_registration_normalize_all_caps(string $value): string {
+  if (
+    $value === '' ||
+    !preg_match('/[\p{L}]/u', $value) ||
+    mb_strtoupper($value, 'UTF-8') !== $value
+  ) {
+    return $value;
+  }
+
+  return mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
+}
 
 /**
  * Implements hook_webform_submission_insert().

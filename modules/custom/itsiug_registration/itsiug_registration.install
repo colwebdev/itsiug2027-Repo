@@ -733,3 +733,57 @@ function itsiug_registration_update_9012() {
 
   return 'Set ' . $count . ' delegate financial status value(s) to Invoice Payment Pending.';
 }
+
+/**
+ * Convert all-caps delegate names and job titles to title case.
+ */
+function itsiug_registration_update_9013() {
+
+  $delegate_ids = \Drupal::entityQuery('node')
+    ->accessCheck(FALSE)
+    ->condition('type', 'delegate')
+    ->execute();
+  $count = 0;
+
+  foreach ($delegate_ids as $delegate_id) {
+    $delegate = \Drupal\node\Entity\Node::load($delegate_id);
+    if (!$delegate) {
+      continue;
+    }
+
+    $changed = FALSE;
+    $name_parts = [];
+
+    foreach (
+      ['field_first_name', 'field_last_name', 'field_job_title'] as $field_name
+    ) {
+      if (!$delegate->hasField($field_name) || $delegate->get($field_name)->isEmpty()) {
+        continue;
+      }
+
+      $value = trim((string) $delegate->get($field_name)->value);
+      $normalized = itsiug_registration_normalize_all_caps($value);
+
+      if ($normalized !== $value) {
+        $delegate->set($field_name, $normalized);
+        $changed = TRUE;
+      }
+
+      if ($field_name !== 'field_job_title') {
+        $name_parts[] = $normalized;
+      }
+    }
+
+    if (!empty($name_parts) && $delegate->label() !== trim(implode(' ', $name_parts))) {
+      $delegate->setTitle(trim(implode(' ', $name_parts)));
+      $changed = TRUE;
+    }
+
+    if ($changed) {
+      $delegate->save();
+      $count++;
+    }
+  }
+
+  return 'Converted all-caps names and job titles for ' . $count . ' delegate(s).';
+}
